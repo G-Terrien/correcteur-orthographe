@@ -136,7 +136,9 @@ Undo() {
 ; ------------------- APPEL API (avec réessais) -------------------
 AskApi(action, text) {
     global NB_TENTATIVES, LAST_ERROR
-    instruction := InstructionFor(action, &model)
+    pair := InstructionFor(action)
+    instruction := pair[1]
+    model := pair[2]
     attempt := 0
     while (attempt < NB_TENTATIVES) {
         attempt++
@@ -155,34 +157,29 @@ AskApi(action, text) {
     model := MODEL_SMALL
     switch action {
         case "corriger":
-            return "Corrige uniquement les fautes d'orthographe et de grammaire de ce texte, dans sa langue d'origine. Réponds uniquement avec le texte corrigé, sans commentaire."
+            return ["Corrige uniquement les fautes d'orthographe et de grammaire de ce texte, dans sa langue d'origine. Réponds uniquement avec le texte corrigé, sans commentaire.", MODEL_SMALL]
         case "reformuler":
-            model := MODEL_LARGE
-            return "Reformule ce texte en gardant exactement le même sens, dans sa langue d'origine. Réponds uniquement avec le texte reformulé, sans commentaire."
+            return ["Reformule ce texte en gardant exactement le même sens, dans sa langue d'origine. Réponds uniquement avec le texte reformulé, sans commentaire.", MODEL_LARGE]
         case "traduire_auto":
-            return "Traduis ce texte. Si le texte est en français, traduis-le en anglais. Sinon, traduis-le en français. Réponds uniquement avec la traduction, sans commentaire."
+            return ["Traduis ce texte. Si le texte est en français, traduis-le en anglais. Sinon, traduis-le en français. Réponds uniquement avec la traduction, sans commentaire.", MODEL_SMALL]
         case "traduire_en":
-            return "Traduis ce texte en anglais. Réponds uniquement avec la traduction, sans commentaire."
+            return ["Traduis ce texte en anglais. Réponds uniquement avec la traduction, sans commentaire.", MODEL_SMALL]
         case "traduire_fr":
-            return "Traduis ce texte en français. Réponds uniquement avec la traduction, sans commentaire."
+            return ["Traduis ce texte en français. Réponds uniquement avec la traduction, sans commentaire.", MODEL_SMALL]
         case "traduire_de":
-            return "Traduis ce texte en allemand. Réponds uniquement avec la traduction, sans commentaire."
+            return ["Traduis ce texte en allemand. Réponds uniquement avec la traduction, sans commentaire.", MODEL_SMALL]
         case "traduire_es":
-            return "Traduis ce texte en espagnol. Réponds uniquement avec la traduction, sans commentaire."
+            return ["Traduis ce texte en espagnol. Réponds uniquement avec la traduction, sans commentaire.", MODEL_SMALL]
         case "ton_formel":
-            model := MODEL_LARGE
-            return "Réécris ce texte dans un ton plus formel et professionnel, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
+            return ["Réécris ce texte dans un ton plus formel et professionnel, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire.", MODEL_LARGE]
         case "concis":
-            model := MODEL_LARGE
-            return "Réécris ce texte de façon plus concise, en gardant toutes les idées essentielles. Réponds uniquement avec le texte, sans commentaire."
+            return ["Réécris ce texte de façon plus concise, en gardant toutes les idées essentielles. Réponds uniquement avec le texte, sans commentaire.", MODEL_LARGE]
         case "pedago":
-            model := MODEL_LARGE
-            return "Réécris ce texte dans un style pédagogique, clair et accessible à un élève de lycée, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
+            return ["Réécris ce texte dans un style pédagogique, clair et accessible à un élève de lycée, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire.", MODEL_LARGE]
         case "courriel":
-            model := MODEL_LARGE
-            return "Réécris ce texte sous la forme d'un courriel professionnel et courtois (formule d'appel et de politesse incluses), en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
+            return ["Réécris ce texte sous la forme d'un courriel professionnel et courtois (formule d'appel et de politesse incluses), en gardant le même sens. Réponds uniquement avec le texte, sans commentaire.", MODEL_LARGE]
         case "resume":
-            return "Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire."
+            return ["Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire.", MODEL_SMALL]
     }
     return ""
 

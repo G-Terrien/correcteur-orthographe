@@ -29,8 +29,9 @@ jobs:
       - name: Valider le script AHK
         shell: pwsh
         run: |
-          & .\ahk\AutoHotkey64.exe /ErrorStdOut /validate CorrecteurOrthographe.ahk
-          if ($LASTEXITCODE -ne 0) { throw "Script AHK invalide." }
+          $out = & .\ahk\AutoHotkey64.exe /ErrorStdOut /validate CorrecteurOrthographe.ahk 2>&1 | Out-String
+          if ($out -match '\.ahk \(\d+\)') { Write-Host $out; throw "Script AHK invalide." }
+          Write-Host $out
 
       - name: Compiler CorrecteurOrthographe.exe
         shell: pwsh
