@@ -2,8 +2,8 @@
 #SingleInstance Force
 
 ; ============================================================
-;  Correcteur Mistral
-;  Correction orthographique et reformulation via l'API Mistral
+;  Correcteur d'orthographe (clé API)
+;  Correction orthographique et reformulation via une clé API
 ;  Déclencheur : Ctrl + clic droit sur un texte sélectionné
 ;  Raccourcis : Ctrl+Alt+C (corriger), Ctrl+Alt+R (reformuler),
 ;               Ctrl+Alt+Z (annuler), Ctrl+Alt+S (statistiques)
@@ -20,9 +20,9 @@ MODEL_LARGE := "mistral-large-latest"   ; reformulation, ton
 
 API_KEY := ReadApiKey()
 LAST_ERROR := ""
-A_IconTip := "Correcteur Mistral (actif)"
+A_IconTip := "Correcteur d'orthographe (actif)"
 
-; Mode fichier : CorrecteurMistral.ahk corriger "C:\chemin\fichier.txt"
+; Mode fichier : CorrecteurOrthographe.ahk corriger "C:\chemin\fichier.txt"
 if (A_Args.Length >= 2 && A_Args[1] = "corriger") {
     CorrecterFichier(A_Args[2])
     ExitApp
@@ -61,23 +61,23 @@ ShowMenu() {
 CorrecterFichier(path) {
     global API_KEY
     if (API_KEY = "") {
-        MsgBox("Clé API absente (cle-api.txt).", "Correcteur Mistral", "Icon!")
+        MsgBox("Clé API absente (cle-api.txt).", "Correcteur d'orthographe", "Icon!")
         return
     }
     if !FileExist(path) {
-        MsgBox("Fichier introuvable : " path, "Correcteur Mistral", "Icon!")
+        MsgBox("Fichier introuvable : " path, "Correcteur d'orthographe", "Icon!")
         return
     }
     text := FileRead(path, "UTF-8")
-    result := AskMistral("corriger", text)
+    result := AskApi("corriger", text)
     if (result = "") {
-        MsgBox("La correction a échoué.", "Correcteur Mistral", "Icon!")
+        MsgBox("La correction a échoué.", "Correcteur d'orthographe", "Icon!")
         return
     }
     FileCopy(path, path ".bak", 1)
     FileAppend(result, path ".tmp", "UTF-8")
     FileMove(path ".tmp", path, 1)
-    MsgBox("Fichier corrigé (copie de secours : " path ".bak).", "Correcteur Mistral")
+    MsgBox("Fichier corrigé (copie de secours : " path ".bak).", "Correcteur d'orthographe")
 }
 
 ; ------------------- ACTIONS -------------------
@@ -92,7 +92,7 @@ RunAction(action) {
         ErrorTip("Aucun texte sélectionné")
         return
     }
-    result := AskMistral(action, original)
+    result := AskApi(action, original)
     if (result = "")
         return
     if (PREVIEW) {
@@ -133,7 +133,7 @@ Undo() {
 }
 
 ; ------------------- APPEL API -------------------
-AskMistral(action, text) {
+AskApi(action, text) {
     global MODEL_SMALL, MODEL_LARGE
     model := MODEL_SMALL
     instruction := ""
@@ -233,7 +233,7 @@ ParseContent(jsonText) {
 ; ------------------- APERÇU -------------------
 PreviewBox(original, proposed) {
     choice := ""
-    g := Gui("+AlwaysOnTop +OwnDialogs", "Aperçu — Correcteur Mistral")
+    g := Gui("+AlwaysOnTop +OwnDialogs", "Aperçu — Correcteur d'orthographe")
     g.SetFont("s10")
     g.AddText("w600", "Texte original :")
     g.AddEdit("xm w600 h120 ReadOnly -Wrap", original)
@@ -244,7 +244,7 @@ PreviewBox(original, proposed) {
     g.OnEvent("Escape", (*) => (choice := "", g.Destroy()))
     g.OnEvent("Close", (*) => (choice := "", g.Destroy()))
     g.Show()
-    while WinExist("Aperçu — Correcteur Mistral ahk_class AutoHotkeyGUI")
+    while WinExist("Aperçu — Correcteur d'orthographe ahk_class AutoHotkeyGUI")
         Sleep 50
     return choice
 }
@@ -304,11 +304,11 @@ ReadApiKey() {
 }
 
 Tip(msg) {
-    TrayTip("Correcteur Mistral", msg)
+    TrayTip("Correcteur d'orthographe", msg)
     SetTimer(() => TrayTip(), -2500)
 }
 
 ErrorTip(msg) {
-    TrayTip("Correcteur Mistral — ERREUR", msg, 3)
+    TrayTip("Correcteur d'orthographe — ERREUR", msg, 3)
     SetTimer(() => TrayTip(), -4000)
 }

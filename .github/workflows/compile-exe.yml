@@ -1,0 +1,37 @@
+name: Compiler l'exécutable
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Télécharger AutoHotkey v2
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/AutoHotkey_2.0.19.zip" -OutFile ahk.zip
+          Expand-Archive ahk.zip -DestinationPath ahk
+
+      - name: Compiler CorrecteurOrthographe.exe
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "ahk/Ahk2Exe.exe")) { throw "Ahk2Exe.exe introuvable dans l'archive AutoHotkey." }
+          & .\ahk\Ahk2Exe.exe /in CorrecteurOrthographe.ahk /out CorrecteurOrthographe.exe /base .\ahk\AutoHotkey64.exe /compress 0
+          if (-not (Test-Path "CorrecteurOrthographe.exe")) { throw "La compilation a échoué." }
+
+      - name: Publier la release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "v1.$env:GITHUB_RUN_NUMBER"
+          gh release create $tag CorrecteurOrthographe.exe --title "Correcteur d'orthographe $tag" --generate-notes --repo $env:GITHUB_REPOSITORY
