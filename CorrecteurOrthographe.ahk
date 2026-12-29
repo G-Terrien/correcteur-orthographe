@@ -151,7 +151,7 @@ AskApi(action, text) {
     return ""
 }
 
-InstructionFor(action, &model) {
+/*
     global MODEL_SMALL, MODEL_LARGE
     model := MODEL_SMALL
     switch action {
@@ -186,7 +186,7 @@ InstructionFor(action, &model) {
             return "Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire."
     }
     return ""
-}
+}*/
 
 TryRequest(model, instruction, text) {
     global API_KEY
