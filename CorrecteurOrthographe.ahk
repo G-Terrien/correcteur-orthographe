@@ -52,10 +52,8 @@ A_TrayMenu.Default := "État de l'outil"
 ; ------------------- MENU -------------------
 ShowMenu() {
     global API_KEY
-    if (API_KEY = "") {
-        ErrorTip("Clé API absente (cle-api.txt)")
+    if !EnsureApiKey()
         return
-    }
     m := Menu()
     m.Add("Corriger l'orthographe", (*) => RunAction("corriger"))
     m.Add("Reformuler", (*) => RunAction("reformuler"))
@@ -84,10 +82,8 @@ ShowMenu() {
 ; ------------------- ACTIONS -------------------
 RunAction(action) {
     global PREVIEW, API_KEY
-    if (API_KEY = "") {
-        ErrorTip("Clé API absente (cle-api.txt)")
+    if !EnsureApiKey()
         return
-    }
     original := GetSelection()
     if (original = "") {
         ErrorTip("Aucun texte sélectionné")
@@ -380,10 +376,8 @@ ShowStats() {
 ; ------------------- MODE FICHIER -------------------
 CorrecterFichier(path) {
     global API_KEY
-    if (API_KEY = "") {
-        MsgBox("Clé API absente (cle-api.txt).", "Correcteur d'orthographe", "Icon!")
+    if !EnsureApiKey()
         return
-    }
     if !FileExist(path) {
         MsgBox("Fichier introuvable : " path, "Correcteur d'orthographe", "Icon!")
         return
@@ -401,6 +395,23 @@ CorrecterFichier(path) {
 }
 
 ; ------------------- UTILITAIRES -------------------
+EnsureApiKey() {
+    global API_KEY, KEY_FILE
+    if (API_KEY != "")
+        return true
+    ib := InputBox("Collez ici votre clé API (une seule ligne, sans guillemets).`n`nElle sera enregistrée dans cle-api.txt à côté du script.", "Clé API — Correcteur d'orthographe", "w480 h190")
+    if (ib.Result != "OK")
+        return false
+    key := Trim(ib.Value)
+    key := StrReplace(key, "`r")
+    key := StrReplace(key, "`n")
+    if (key = "")
+        return false
+    API_KEY := key
+    try FileAppend(key "`n", KEY_FILE, "UTF-8")
+    return true
+}
+
 ReadApiKey() {
     global KEY_FILE
     if !FileExist(KEY_FILE)
