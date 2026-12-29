@@ -30,7 +30,7 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path "compiler/Ahk2Exe.exe")) { throw "Ahk2Exe.exe introuvable." }
-          $p = Start-Process -FilePath ".\compiler\Ahk2Exe.exe" -ArgumentList '/in','CorrecteurOrthographe.ahk','/out','CorrecteurOrthographe.exe','/base','./ahk/AutoHotkey64.exe','/compress','0' -Wait -PassThru
+          $p = Start-Process -FilePath ".\compiler\Ahk2Exe.exe" -ArgumentList '/in','CorrecteurOrthographe.ahk','/out','CorrecteurOrthographe.exe','/icon','icone.ico','/base','./ahk/AutoHotkey64.exe','/compress','0' -Wait -PassThru
           Start-Sleep -Seconds 3
           if (-not (Test-Path "CorrecteurOrthographe.exe")) { throw "La compilation a échoué (code $($p.ExitCode))." }
 
