@@ -189,7 +189,7 @@ TryRequest(model, instruction, text) {
     http.SetRequestHeader("Accept", "application/json")
     http.SetRequestHeader("Authorization", "Bearer " API_KEY)
     try {
-        http.Send(Utf8Bytes(body))
+        http.Send(body)
         http.WaitForResponse(60)
     } catch as e {
         return {error: "Erreur réseau : " e.Message}
@@ -215,12 +215,6 @@ JsonEscape(s) {
     s := StrReplace(s, "`n", "\n")
     s := StrReplace(s, "`t", "\t")
     return s
-}
-
-Utf8Bytes(s) {
-    buf := Buffer(StrPut(s, "UTF-8") - 1)
-    StrPut(s, buf, "UTF-8")
-    return buf
 }
 
 ParseContent(jsonText) {
