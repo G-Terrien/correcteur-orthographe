@@ -23,6 +23,8 @@ NB_TENTATIVES := 3          ; tentatives d'appel API avant erreur
 
 API_KEY := ReadApiKey()
 LAST_ERROR := ""
+if FileExist("icone.ico")
+    TraySetIcon("icone.ico")
 A_IconTip := "Correcteur d'orthographe v" VERSION " (actif)"
 
 ; Mode fichier : CorrecteurOrthographe.ahk corriger "C:\chemin\fichier.txt"

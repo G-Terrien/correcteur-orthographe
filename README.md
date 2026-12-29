@@ -108,7 +108,7 @@ Pour appliquer directement sans aperçu, réglez `PREVIEW := false` en haut du s
 |---|---|
 | `CorrecteurOrthographe.exe` | Exécutable autonome (Releases) : aucun logiciel à installer |
 | `CorrecteurOrthographe.ahk` | Le script principal (nécessite AutoHotkey v2) |
-| `icone.ico` | Icône de l'exécutable (utilisée à la compilation) |
+| `icone.ico` | Icône de l'outil dans la barre des tâches (placée à côté du script ou de l'exécutable) |
 | `AjouterMenuContextuelFichiers.reg` | (Facultatif) Ajoute « Corriger l'orthographe » au clic droit de l'Explorateur sur les fichiers `.txt` |
 | `cle-api.txt` | Votre clé API (à créer vous-même, jamais versionné) |
 | `JournalCorrections.txt` | Journal des corrections (créé automatiquement) |
