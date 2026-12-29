@@ -153,8 +153,8 @@ AskApi(action, text) {
     return ""
 }
 
+InstructionFor(action) {
     global MODEL_SMALL, MODEL_LARGE
-    model := MODEL_SMALL
     switch action {
         case "corriger":
             return ["Corrige uniquement les fautes d'orthographe et de grammaire de ce texte, dans sa langue d'origine. Réponds uniquement avec le texte corrigé, sans commentaire.", MODEL_SMALL]
@@ -181,7 +181,8 @@ AskApi(action, text) {
         case "resume":
             return ["Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire.", MODEL_SMALL]
     }
-    return ""
+    return ["", MODEL_SMALL]
+}
 
 TryRequest(model, instruction, text) {
     global API_KEY
