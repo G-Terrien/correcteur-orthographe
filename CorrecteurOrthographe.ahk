@@ -243,18 +243,21 @@ ExtraireChaine(jsonText, i) {
         if (c = "\") {
             n := SubStr(jsonText, i + 1, 1)
             i += 2
-            switch n {
-                case "n": out .= "`n"
-                case "r": out .= "`r"
-                case "t": out .= "`t"
-                case "b", "f": out .= ""
-                case "u": {
-                    hex := SubStr(jsonText, i, 4)
-                    i += 4
-                    out .= Chr(Integer("0x" hex))
-                }
-                default: out .= n
+            if (n = "n")
+                out .= "`n"
+            else if (n = "r")
+                out .= "`r"
+            else if (n = "t")
+                out .= "`t"
+            else if (n = "b" || n = "f")
+                out .= ""
+            else if (n = "u") {
+                hex := SubStr(jsonText, i, 4)
+                i += 4
+                out .= Chr(Integer("0x" hex))
             }
+            else
+                out .= n
         } else {
             out .= c
             i += 1
