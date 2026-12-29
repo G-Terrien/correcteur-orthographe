@@ -186,7 +186,7 @@ TryRequest(model, instruction, text) {
     http.SetRequestHeader("Accept", "application/json")
     http.SetRequestHeader("Authorization", "Bearer " API_KEY)
     try {
-        http.Send(body)
+        http.Send(Utf8Bytes(body))
         http.WaitForResponse(60)
     } catch as e {
         return {error: "Erreur réseau : " e.Message}
@@ -217,47 +217,64 @@ JsonEscape(s) {
 ParseContent(jsonText) {
     ; forme chaîne : "content":"..."
     start := InStr(jsonText, '"content":"')
-    if (start > 0) {
-        start += 11
-        end := InStr(jsonText, '"', true, start) - 1
-        if (end < start)
-            return ""
-        content := SubStr(jsonText, start, end - start + 1)
-    } else {
-        ; forme tableau : "content":[{"type":"text","text":"..."}]
-        start := InStr(jsonText, '"text":"')
-        if (start = 0)
-            return ""
-        start += 8
-        end := InStr(jsonText, '"', true, start) - 1
-        if (end < start)
-            return ""
-        content := SubStr(jsonText, start, end - start + 1)
+    if (start > 0)
+        return Trim(ExtraireChaine(jsonText, start + 11))
+    ; forme tableau : concaténer tous les segments textuels
+    out := ""
+    pos := 0
+    while (pos := InStr(jsonText, '"type":"text"', false, pos + 1)) {
+        tstart := InStr(jsonText, '"text":"', false, pos)
+        if (tstart = 0 || tstart < pos)
+            continue
+        out .= ExtraireChaine(jsonText, tstart + 8)
     }
-    content := StrReplace(content, "\n", "`n")
-    content := StrReplace(content, "\r", "`r")
-    content := StrReplace(content, "\`"", "`"")
-    content := StrReplace(content, "\t", "`t")
-    content := StrReplace(content, "\\", "\")
-    content := StrReplace(content, "\/", "/")
-    content := StrReplace(content, "\u00e9", "é")
-    content := StrReplace(content, "\u00e8", "è")
-    content := StrReplace(content, "\u00ea", "ê")
-    content := StrReplace(content, "\u00e0", "à")
-    content := StrReplace(content, "\u00e2", "â")
-    content := StrReplace(content, "\u00ee", "î")
-    content := StrReplace(content, "\u00f4", "ô")
-    content := StrReplace(content, "\u00fb", "û")
-    content := StrReplace(content, "\u00e7", "ç")
-    content := StrReplace(content, "\u00c9", "É")
-    content := StrReplace(content, "\u00c8", "È")
-    content := StrReplace(content, "\u00c0", "À")
-    content := StrReplace(content, "\u00e4", "ä")
-    content := StrReplace(content, "\u00ef", "ï")
-    content := StrReplace(content, "\u00fc", "ü")
-    content := StrReplace(content, "\u00f6", "ö")
-    content := StrReplace(content, "\u0153", "œ")
-    return Trim(content)
+    return Trim(out)
+}
+
+; Extrait une chaîne JSON en partant de l'indice de son premier caractère,
+; en gérant les séquences d'échappement (guillemets, \, \n, \t, \uXXXX).
+ExtraireChaine(jsonText, i) {
+    out := ""
+    len := StrLen(jsonText)
+    while (i <= len) {
+        c := SubStr(jsonText, i, 1)
+        if (c = "`"")
+            break
+        if (c = "\") {
+            n := SubStr(jsonText, i + 1, 1)
+            i += 2
+            switch n {
+                case "n": out .= "`n"
+                case "r": out .= "`r"
+                case "t": out .= "`t"
+                case "b", "f": out .= ""
+                case "u": {
+                    hex := SubStr(jsonText, i, 4)
+                    i += 4
+                    out .= Chr(Integer("0x" hex))
+                }
+                default: out .= n
+            }
+        } else {
+            out .= c
+            i += 1
+        }
+    }
+    return out
+}
+
+; Encode une chaîne en octets UTF-8 (sans BOM) sous forme de tableau
+; d'octets COM, accepté par WinHttpRequest même une fois compilé en exe.
+Utf8Bytes(s) {
+    stream := ComObject("ADODB.Stream")
+    stream.Open()
+    stream.Type := 2
+    stream.Charset := "utf-8"
+    stream.WriteText(s)
+    stream.Position := 0
+    stream.Type := 1
+    stream.Position := 3
+    return stream.Read()
 }
 
 ; ------------------- FENÊTRES -------------------
