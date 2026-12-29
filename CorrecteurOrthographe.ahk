@@ -20,6 +20,8 @@ MODEL_SMALL := "mistral-small-latest"   ; correction, traduction, résumé
 MODEL_LARGE := "mistral-large-latest"   ; reformulation, ton
 VERSION    := "0.5"
 NB_TENTATIVES := 3          ; tentatives d'appel API avant erreur
+DEBUG := true               ; diagnostic : enregistre la réponse brute de l'API
+                            ; dans reponse-brute.txt — mettre à false ensuite
 
 API_KEY := ReadApiKey()
 LAST_ERROR := ""
@@ -193,7 +195,13 @@ TryRequest(model, instruction, text) {
     }
     if (http.Status != 200)
         return {error: "Erreur API (code " http.Status ")"}
-    content := ParseContent(ReponseUtf8(http))
+    brut := ReponseUtf8(http)
+    global DEBUG
+    if (DEBUG) {
+        FileDelete("reponse-brute.txt")
+        FileAppend(brut, "reponse-brute.txt", "UTF-8")
+    }
+    content := ParseContent(brut)
     if (content = "")
         return {error: "Réponse de l'API vide ou illisible."}
     return content
