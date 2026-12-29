@@ -224,12 +224,25 @@ Utf8Bytes(s) {
 }
 
 ParseContent(jsonText) {
+    ; forme chaîne : "content":"..."
     start := InStr(jsonText, '"content":"')
-    if (start = 0)
-        return ""
-    start += 12
-    end := InStr(jsonText, '"', true, start) - 1
-    content := SubStr(jsonText, start, end - start + 1)
+    if (start > 0) {
+        start += 11
+        end := InStr(jsonText, '"', true, start) - 1
+        if (end < start)
+            return ""
+        content := SubStr(jsonText, start, end - start + 1)
+    } else {
+        ; forme tableau : "content":[{"type":"text","text":"..."}]
+        start := InStr(jsonText, '"text":"')
+        if (start = 0)
+            return ""
+        start += 8
+        end := InStr(jsonText, '"', true, start) - 1
+        if (end < start)
+            return ""
+        content := SubStr(jsonText, start, end - start + 1)
+    }
     content := StrReplace(content, "\n", "`n")
     content := StrReplace(content, "\r", "`r")
     content := StrReplace(content, "\`"", "`"")
