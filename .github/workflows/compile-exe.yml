@@ -15,17 +15,19 @@ jobs:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
 
-      - name: Télécharger AutoHotkey v2
+      - name: Télécharger AutoHotkey v2 et Ahk2Exe
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/AutoHotkey_2.0.19.zip" -OutFile ahk.zip
           Expand-Archive ahk.zip -DestinationPath ahk
+          Invoke-WebRequest -Uri "https://github.com/AutoHotkey/Ahk2Exe/releases/download/Ahk2Exe1.1.37.02a2/Ahk2Exe1.1.37.02a2.zip" -OutFile ahk2exe.zip
+          Expand-Archive ahk2exe.zip -DestinationPath compiler
 
       - name: Compiler CorrecteurOrthographe.exe
         shell: pwsh
         run: |
-          if (-not (Test-Path "ahk/Ahk2Exe.exe")) { throw "Ahk2Exe.exe introuvable dans l'archive AutoHotkey." }
-          & .\ahk\Ahk2Exe.exe /in CorrecteurOrthographe.ahk /out CorrecteurOrthographe.exe /base .\ahk\AutoHotkey64.exe /compress 0
+          if (-not (Test-Path "compiler/Ahk2Exe.exe")) { throw "Ahk2Exe.exe introuvable." }
+          & .\compiler\Ahk2Exe.exe /in CorrecteurOrthographe.ahk /out CorrecteurOrthographe.exe /base .\ahk\AutoHotkey64.exe /compress 0
           if (-not (Test-Path "CorrecteurOrthographe.exe")) { throw "La compilation a échoué." }
 
       - name: Publier la release
