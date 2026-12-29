@@ -40,4 +40,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = "v$env:VERSION"
+          gh release delete $tag --yes --cleanup-tag 2>$null
           gh release create $tag CorrecteurOrthographe.exe --title "Correcteur d'orthographe $tag" --generate-notes --repo $env:GITHUB_REPOSITORY --latest
