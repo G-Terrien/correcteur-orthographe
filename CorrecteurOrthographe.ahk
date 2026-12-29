@@ -151,7 +151,6 @@ AskApi(action, text) {
     return ""
 }
 
-/*
     global MODEL_SMALL, MODEL_LARGE
     model := MODEL_SMALL
     switch action {
@@ -161,7 +160,7 @@ AskApi(action, text) {
             model := MODEL_LARGE
             return "Reformule ce texte en gardant exactement le même sens, dans sa langue d'origine. Réponds uniquement avec le texte reformulé, sans commentaire."
         case "traduire_auto":
-            return "Traduis ce texte : s'il est en français, traduis-le en anglais ; sinon, traduis-le en français. Réponds uniquement avec la traduction, sans commentaire."
+            return "Traduis ce texte. Si le texte est en français, traduis-le en anglais. Sinon, traduis-le en français. Réponds uniquement avec la traduction, sans commentaire."
         case "traduire_en":
             return "Traduis ce texte en anglais. Réponds uniquement avec la traduction, sans commentaire."
         case "traduire_fr":
@@ -186,7 +185,6 @@ AskApi(action, text) {
             return "Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire."
     }
     return ""
-}*/
 
 TryRequest(model, instruction, text) {
     global API_KEY
