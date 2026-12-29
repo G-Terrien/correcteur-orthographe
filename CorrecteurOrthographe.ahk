@@ -20,8 +20,8 @@ MODEL_SMALL := "mistral-small-latest"   ; correction, traduction, résumé
 MODEL_LARGE := "mistral-large-latest"   ; reformulation, ton
 VERSION    := "0.5"
 NB_TENTATIVES := 3          ; tentatives d'appel API avant erreur
-DEBUG := true               ; diagnostic : enregistre la réponse brute de l'API
-                            ; dans reponse-brute.txt — mettre à false ensuite
+DEBUG := false              ; diagnostic : mettre à true pour enregistrer la réponse
+                            ; brute de l'API dans reponse-brute.txt
 
 API_KEY := ReadApiKey()
 LAST_ERROR := ""
@@ -232,14 +232,48 @@ ParseContent(jsonText) {
             continue
         return Trim(ExtraireChaine(jsonText, start + 11))
     }
-    ; forme tableau : concaténer tous les segments textuels
+    ; forme tableau : parcourir les éléments de premier niveau de "content":[...]
+    ; en ignorant les éléments "thinking" (raisononnement du modèle)
+    arr := InStr(jsonText, '"content":[')
+    if (arr = 0)
+        return ""
+    i := arr + 11
+    len := StrLen(jsonText)
     out := ""
-    pos := 0
-    while (pos := InStr(jsonText, '"type":"text"', false, pos + 1)) {
-        tstart := InStr(jsonText, '"text":"', false, pos)
-        if (tstart = 0 || tstart < pos)
+    while (i <= len) {
+        c := SubStr(jsonText, i, 1)
+        if (c = "]")
+            break
+        if (c != "{") {
+            i += 1
             continue
-        out .= ExtraireChaine(jsonText, tstart + 8)
+        }
+        ; trouver la fin de l'élément (profondeur d'accolades, hors chaînes)
+        d := 1
+        j := i + 1
+        estChaine := false
+        while (j <= len && d > 0) {
+            cj := SubStr(jsonText, j, 1)
+            if (estChaine) {
+                if (cj = "`"" && SubStr(jsonText, j - 1, 1) != "\")
+                    estChaine := false
+            } else if (cj = "`"") {
+                estChaine := true
+            } else if (cj = "{") {
+                d += 1
+            } else if (cj = "}") {
+                d -= 1
+            }
+            if (d > 0 || estChaine)
+                j += 1
+        }
+        element := SubStr(jsonText, i, j - i + 1)
+        if !InStr(element, '"type":"thinking"') {
+            tpos := InStr(element, '"text":"')
+            if (tpos > 0)
+                out .= ExtraireChaine(element, tpos + 8)
+        }
+        i := j + 1
     }
     return Trim(out)
 }
