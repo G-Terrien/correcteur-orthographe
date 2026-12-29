@@ -22,13 +22,14 @@ Deux voies possibles :
 - Téléchargez `CorrecteurOrthographe.ahk` depuis ce dépôt (bouton **Code** → **Download ZIP**, ou bouton de téléchargement du fichier).
 - Placez-le dans un dossier définitif, par exemple `C:\Outils`. Évitez de le laisser dans le dossier Téléchargements.
 
-### 3. Créer le fichier de clé API
+### 3. Fournir la clé API
 
-- Dans le même dossier que le script, créez un fichier texte nommé `cle-api.txt`.
-- Ouvrez-le dans le Bloc-notes et collez-y uniquement votre clé API : une seule ligne, sans guillemets, sans espaces.
-- Enregistrez, de préférence en encodage UTF-8 (Bloc-notes : Fichier → Enregistrer sous → encodage UTF-8).
+Deux possibilités :
 
-Le script lit ce fichier au lancement. S'il est absent ou vide, un message d'erreur s'affichera à la première utilisation.
+- **Par fichier (recommandé)** : créez à côté du script un fichier `cle-api.txt` contenant uniquement votre clé API — une seule ligne, sans guillemets, sans espaces — enregistré de préférence en UTF-8.
+- **Au premier usage** : si le fichier est absent ou vide, la première utilisation ouvre une boîte de dialogue où vous pouvez coller la clé ; elle est alors enregistrée automatiquement dans `cle-api.txt`.
+
+La clé est lue au lancement. Si le fichier est absent ou vide, un message ou la boîte de saisie s'affichera à la première utilisation.
 
 ### 4. Lancer l'outil
 
