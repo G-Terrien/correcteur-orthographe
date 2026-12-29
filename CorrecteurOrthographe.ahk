@@ -34,10 +34,11 @@ if (A_Args.Length >= 2 && A_Args[1] = "corriger") {
 }
 
 ; ------------------- RACCOURCIS -------------------
-^RButton::ShowMenu()
-; Avale le relâchement du bouton droit, même si Ctrl a été relâché
-; entre-temps : empêche le menu contextuel Windows de s'ouvrir aussi.
-*^RButton up::Return
+; Appui avalé sans rien faire, menu ouvert au relâchement :
+; l'appui ET le relâchement sont captés par les raccourcis, aucun des deux
+; n'atteint l'application, son menu contextuel ne peut donc pas s'ouvrir.
+^RButton::Return
+^RButton up::ShowMenu()
 ^!c::RunAction("corriger")
 ^!r::RunAction("reformuler")
 ^!z::Undo()
@@ -72,11 +73,7 @@ ShowMenu() {
     m.Add()
     m.Add("Historique", (*) => ShowHistory())
     m.Add("Statistiques du jour", (*) => ShowStats())
-    ; Avale le clic droit simple tant que le menu est affiché,
-    ; pour éviter le menu contextuel Windows résiduel.
-    Hotkey("RButton", (hn) => 0, "On")
     m.Show()
-    Hotkey("RButton",, "Off")
 }
 
 ; ------------------- ACTIONS -------------------
