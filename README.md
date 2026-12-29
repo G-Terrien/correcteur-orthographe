@@ -4,6 +4,11 @@ Outil Windows de correction d'orthographe et de reformulation, piloté par une c
 
 ## Installation
 
+Deux voies possibles :
+
+- **Avec l'exécutable autonome (recommandé)** : téléchargez `CorrecteurOrthographe.exe` depuis la page [Releases](https://github.com/G-Terrien/correcteur-orthographe/releases) du dépôt. Rien d'autre à installer : l'exécutable contient tout ce qu'il faut. Placez-le dans un dossier définitif (par ex. `C:\Outils`), puis passez à l'étape 3.
+- **Avec le script et AutoHotkey** : suivez toutes les étapes ci-dessous.
+
 ### 1. Prérequis
 
 - Un PC sous Windows.
@@ -80,7 +85,8 @@ Pour appliquer directement sans aperçu, réglez `PREVIEW := false` en haut du s
 
 | Fichier | Rôle |
 |---|---|
-| `CorrecteurOrthographe.ahk` | Le script principal |
+| `CorrecteurOrthographe.exe` | Exécutable autonome (Releases) : aucun logiciel à installer |
+| `CorrecteurOrthographe.ahk` | Le script principal (nécessite AutoHotkey v2) |
 | `AjouterMenuContextuelFichiers.reg` | (Facultatif) Ajoute « Corriger l'orthographe » au clic droit de l'Explorateur sur les fichiers `.txt` |
 | `cle-api.txt` | Votre clé API (à créer vous-même, jamais versionné) |
 | `JournalCorrections.txt` | Journal des corrections (créé automatiquement) |
