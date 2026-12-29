@@ -6,7 +6,8 @@
 ;  Correction orthographique et reformulation via une clé API
 ;  Déclencheur : Ctrl + clic droit sur un texte sélectionné
 ;  Raccourcis : Ctrl+Alt+C (corriger), Ctrl+Alt+R (reformuler),
-;               Ctrl+Alt+Z (annuler), Ctrl+Alt+S (statistiques)
+;               Ctrl+Alt+Z (annuler), Ctrl+Alt+S (statistiques),
+;               Ctrl+Alt+H (historique)
 ; ============================================================
 
 ; ------------------- CONFIGURATION -------------------
@@ -17,10 +18,12 @@ LOG_FILE   := "JournalCorrections.txt"
 STATS_FILE := "StatsCorrections.txt"
 MODEL_SMALL := "mistral-small-latest"   ; correction, traduction, résumé
 MODEL_LARGE := "mistral-large-latest"   ; reformulation, ton
+VERSION    := "0.5"
+NB_TENTATIVES := 3          ; tentatives d'appel API avant erreur
 
 API_KEY := ReadApiKey()
 LAST_ERROR := ""
-A_IconTip := "Correcteur d'orthographe (actif)"
+A_IconTip := "Correcteur d'orthographe v" VERSION " (actif)"
 
 ; Mode fichier : CorrecteurOrthographe.ahk corriger "C:\chemin\fichier.txt"
 if (A_Args.Length >= 2 && A_Args[1] = "corriger") {
@@ -37,6 +40,12 @@ if (A_Args.Length >= 2 && A_Args[1] = "corriger") {
 ^!r::RunAction("reformuler")
 ^!z::Undo()
 ^!s::ShowStats()
+^!h::ShowHistory()
+
+; Menu de l'icône : double-clic = état de l'outil
+A_TrayMenu.Add("État de l'outil", (*) => ShowStatus())
+A_TrayMenu.Add("Historique", (*) => ShowHistory())
+A_TrayMenu.Default := "État de l'outil"
 
 ; ------------------- MENU -------------------
 ShowMenu() {
@@ -45,42 +54,29 @@ ShowMenu() {
         ErrorTip("Clé API absente (cle-api.txt)")
         return
     }
-    myGui := Gui()
     m := Menu()
     m.Add("Corriger l'orthographe", (*) => RunAction("corriger"))
     m.Add("Reformuler", (*) => RunAction("reformuler"))
     m.Add()
+    m.Add("Traduire (détection auto)", (*) => RunAction("traduire_auto"))
     m.Add("Traduire en anglais", (*) => RunAction("traduire_en"))
     m.Add("Traduire en français", (*) => RunAction("traduire_fr"))
+    m.Add("Traduire en allemand", (*) => RunAction("traduire_de"))
+    m.Add("Traduire en espagnol", (*) => RunAction("traduire_es"))
     m.Add()
     m.Add("Ton plus formel", (*) => RunAction("ton_formel"))
     m.Add("Version plus concise", (*) => RunAction("concis"))
+    m.Add("Version pédagogique", (*) => RunAction("pedago"))
+    m.Add("Version courriel", (*) => RunAction("courriel"))
     m.Add("Résumer", (*) => RunAction("resume"))
     m.Add()
+    m.Add("Historique", (*) => ShowHistory())
     m.Add("Statistiques du jour", (*) => ShowStats())
+    ; Avale le clic droit simple tant que le menu est affiché,
+    ; pour éviter le menu contextuel Windows résiduel.
+    Hotkey("RButton", (hn) => 0, "On")
     m.Show()
-}
-
-CorrecterFichier(path) {
-    global API_KEY
-    if (API_KEY = "") {
-        MsgBox("Clé API absente (cle-api.txt).", "Correcteur d'orthographe", "Icon!")
-        return
-    }
-    if !FileExist(path) {
-        MsgBox("Fichier introuvable : " path, "Correcteur d'orthographe", "Icon!")
-        return
-    }
-    text := FileRead(path, "UTF-8")
-    result := AskApi("corriger", text)
-    if (result = "") {
-        MsgBox("La correction a échoué.", "Correcteur d'orthographe", "Icon!")
-        return
-    }
-    FileCopy(path, path ".bak", 1)
-    FileAppend(result, path ".tmp", "UTF-8")
-    FileMove(path ".tmp", path, 1)
-    MsgBox("Fichier corrigé (copie de secours : " path ".bak).", "Correcteur d'orthographe")
+    Hotkey("RButton",, "Off")
 }
 
 ; ------------------- ACTIONS -------------------
@@ -135,30 +131,63 @@ Undo() {
     Tip("Annulation demandée")
 }
 
-; ------------------- APPEL API -------------------
+; ------------------- APPEL API (avec réessais) -------------------
 AskApi(action, text) {
+    global NB_TENTATIVES, LAST_ERROR
+    instruction := InstructionFor(action, &model)
+    attempt := 0
+    while (attempt < NB_TENTATIVES) {
+        attempt++
+        response := TryRequest(model, instruction, text)
+        if (Type(response) = "String")
+            return response
+        if (attempt < NB_TENTATIVES)
+            Sleep 2000
+    }
+    LAST_ERROR := response.error
+    ErrorBox(action, text, LAST_ERROR)
+    return ""
+}
+
+InstructionFor(action, &model) {
     global MODEL_SMALL, MODEL_LARGE
     model := MODEL_SMALL
-    instruction := ""
     switch action {
         case "corriger":
-            instruction := "Corrige uniquement les fautes d'orthographe et de grammaire de ce texte, dans sa langue d'origine. Réponds uniquement avec le texte corrigé, sans commentaire."
+            return "Corrige uniquement les fautes d'orthographe et de grammaire de ce texte, dans sa langue d'origine. Réponds uniquement avec le texte corrigé, sans commentaire."
         case "reformuler":
             model := MODEL_LARGE
-            instruction := "Reformule ce texte en gardant exactement le même sens, dans sa langue d'origine. Réponds uniquement avec le texte reformulé, sans commentaire."
+            return "Reformule ce texte en gardant exactement le même sens, dans sa langue d'origine. Réponds uniquement avec le texte reformulé, sans commentaire."
+        case "traduire_auto":
+            return "Traduis ce texte : s'il est en français, traduis-le en anglais ; sinon, traduis-le en français. Réponds uniquement avec la traduction, sans commentaire."
         case "traduire_en":
-            instruction := "Traduis ce texte en anglais. Réponds uniquement avec la traduction, sans commentaire."
+            return "Traduis ce texte en anglais. Réponds uniquement avec la traduction, sans commentaire."
         case "traduire_fr":
-            instruction := "Traduis ce texte en français. Réponds uniquement avec la traduction, sans commentaire."
+            return "Traduis ce texte en français. Réponds uniquement avec la traduction, sans commentaire."
+        case "traduire_de":
+            return "Traduis ce texte en allemand. Réponds uniquement avec la traduction, sans commentaire."
+        case "traduire_es":
+            return "Traduis ce texte en espagnol. Réponds uniquement avec la traduction, sans commentaire."
         case "ton_formel":
             model := MODEL_LARGE
-            instruction := "Réécris ce texte dans un ton plus formel et professionnel, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
+            return "Réécris ce texte dans un ton plus formel et professionnel, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
         case "concis":
             model := MODEL_LARGE
-            instruction := "Réécris ce texte de façon plus concise, en gardant toutes les idées essentielles. Réponds uniquement avec le texte, sans commentaire."
+            return "Réécris ce texte de façon plus concise, en gardant toutes les idées essentielles. Réponds uniquement avec le texte, sans commentaire."
+        case "pedago":
+            model := MODEL_LARGE
+            return "Réécris ce texte dans un style pédagogique, clair et accessible à un élève de lycée, en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
+        case "courriel":
+            model := MODEL_LARGE
+            return "Réécris ce texte sous la forme d'un courriel professionnel et courtois (formule d'appel et de politesse incluses), en gardant le même sens. Réponds uniquement avec le texte, sans commentaire."
         case "resume":
-            instruction := "Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire."
+            return "Résume ce texte en quelques phrases, dans sa langue d'origine. Réponds uniquement avec le résumé, sans commentaire."
     }
+    return ""
+}
+
+TryRequest(model, instruction, text) {
+    global API_KEY
     body := BuildJson(model, instruction, text)
     http := ComObject("WinHttp.WinHttpRequest.5.1")
     http.Open("POST", "https://api.mistral.ai/v1/chat/completions", true)
@@ -169,14 +198,14 @@ AskApi(action, text) {
         http.Send(Utf8Bytes(body))
         http.WaitForResponse(60)
     } catch as e {
-        ErrorTip("Erreur réseau : " e.Message)
-        return ""
+        return {error: "Erreur réseau : " e.Message}
     }
-    if (http.Status != 200) {
-        ErrorTip("Erreur API (" http.Status ")")
-        return ""
-    }
-    return ParseContent(http.ResponseText)
+    if (http.Status != 200)
+        return {error: "Erreur API (code " http.Status ")"}
+    content := ParseContent(http.ResponseText)
+    if (content = "")
+        return {error: "Réponse de l'API vide ou illisible."}
+    return content
 }
 
 BuildJson(model, instruction, text) {
@@ -233,7 +262,7 @@ ParseContent(jsonText) {
     return Trim(content)
 }
 
-; ------------------- APERÇU -------------------
+; ------------------- FENÊTRES -------------------
 PreviewBox(original, proposed) {
     choice := ""
     g := Gui("+AlwaysOnTop +OwnDialogs", "Aperçu — Correcteur d'orthographe")
@@ -255,6 +284,65 @@ PreviewBox(original, proposed) {
 ApplyPreview(g, edit, &choice) {
     choice := edit.Value
     g.Destroy()
+}
+
+ErrorBox(action, original, message) {
+    g := Gui("+AlwaysOnTop +OwnDialogs", "Erreur — Correcteur d'orthographe")
+    g.SetFont("s10")
+    g.AddText("w480", "L'opération a échoué :")
+    g.AddText("xm w480 cRed", message)
+    g.AddButton("xm w150 Default", "Réessayer").OnEvent("Click", (*) => (g.Destroy(), RunAction(action)))
+    g.AddButton("x+10 w150", "Fermer").OnEvent("Click", (*) => g.Destroy())
+    g.OnEvent("Escape", (*) => g.Destroy())
+    g.OnEvent("Close", (*) => g.Destroy())
+    g.Show()
+}
+
+ShowStatus() {
+    global VERSION, API_KEY, LOG_FILE
+    if (API_KEY = "")
+        etat := "NON chargée — créez cle-api.txt à côté du script, puis relancez."
+    else
+        etat := "chargée (" SubStr(API_KEY, 1, 4) "…, " StrLen(API_KEY) " caractères)"
+    g := Gui("+AlwaysOnTop", "État de l'outil — Correcteur d'orthographe")
+    g.SetFont("s10")
+    g.AddText("", "Version : v" VERSION)
+    g.AddText("xm", "Clé API : " etat)
+    g.AddText("xm", "Corrections du jour : " ReadTodayCount())
+    g.AddText("xm", "Journal : " LOG_FILE)
+    g.AddButton("xm w150 Default", "Fermer").OnEvent("Click", (*) => g.Destroy())
+    g.OnEvent("Escape", (*) => g.Destroy())
+    g.OnEvent("Close", (*) => g.Destroy())
+    g.Show()
+}
+
+ShowHistory() {
+    global LOG_FILE
+    content := ""
+    if FileExist(LOG_FILE) {
+        content := FileRead(LOG_FILE, "UTF-8")
+        blocks := StrSplit(content, "=== ")
+        if (blocks.Length > 21) {
+            recent := ""
+            i := blocks.Length - 20
+            while (i < blocks.Length) {
+                recent .= "=== " blocks[i]
+                i++
+            }
+            content := "(20 dernières opérations)`n`n" recent
+        }
+    }
+    if (content = "")
+        content := "Aucune opération enregistrée pour l'instant."
+    g := Gui("+AlwaysOnTop", "Historique — Correcteur d'orthographe")
+    g.SetFont("s10")
+    edit := g.AddEdit("w700 h400 ReadOnly", content)
+    btn := g.AddButton("xm w250 Default", "Copier tout l'historique affiché")
+    btn.OnEvent("Click", (*) => (A_Clipboard := edit.Value, Tip("Historique copié")))
+    g.AddButton("x+10 w150", "Fermer").OnEvent("Click", (*) => g.Destroy())
+    g.OnEvent("Escape", (*) => g.Destroy())
+    g.OnEvent("Close", (*) => g.Destroy())
+    g.Show()
 }
 
 ; ------------------- JOURNAL & STATS -------------------
@@ -291,6 +379,29 @@ ShowStats() {
     Tip("Corrections du jour : " ReadTodayCount())
 }
 
+; ------------------- MODE FICHIER -------------------
+CorrecterFichier(path) {
+    global API_KEY
+    if (API_KEY = "") {
+        MsgBox("Clé API absente (cle-api.txt).", "Correcteur d'orthographe", "Icon!")
+        return
+    }
+    if !FileExist(path) {
+        MsgBox("Fichier introuvable : " path, "Correcteur d'orthographe", "Icon!")
+        return
+    }
+    text := FileRead(path, "UTF-8")
+    result := AskApi("corriger", text)
+    if (result = "") {
+        MsgBox("La correction a échoué.", "Correcteur d'orthographe", "Icon!")
+        return
+    }
+    FileCopy(path, path ".bak", 1)
+    FileAppend(result, path ".tmp", "UTF-8")
+    FileMove(path ".tmp", path, 1)
+    MsgBox("Fichier corrigé (copie de secours : " path ".bak).", "Correcteur d'orthographe")
+}
+
 ; ------------------- UTILITAIRES -------------------
 ReadApiKey() {
     global KEY_FILE
@@ -301,7 +412,8 @@ ReadApiKey() {
         key := StrReplace(key, "`r", "")
         key := StrReplace(key, "`n", "")
         return key
-    } catch {
+    }
+    catch {
         return ""
     }
 }
