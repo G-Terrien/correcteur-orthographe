@@ -30,6 +30,9 @@ if (A_Args.Length >= 2 && A_Args[1] = "corriger") {
 
 ; ------------------- RACCOURCIS -------------------
 ^RButton::ShowMenu()
+; Avale le relâchement du bouton droit, même si Ctrl a été relâché
+; entre-temps : empêche le menu contextuel Windows de s'ouvrir aussi.
+*^RButton up::Return
 ^!c::RunAction("corriger")
 ^!r::RunAction("reformuler")
 ^!z::Undo()
