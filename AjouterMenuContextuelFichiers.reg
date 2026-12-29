@@ -1,0 +1,15 @@
+Windows Registry Editor Version 5.00
+
+; Ajoute « Corriger avec Mistral » au clic droit de l'Explorateur pour les fichiers .txt
+; AVANT UTILISATION : ajustez les deux chemins ci-dessous.
+;   - CHEMIN_AUTOHOTKEY : emplacement de AutoHotkey64.exe (v2)
+;   - CHEMIN_SCRIPT    : emplacement de CorrecteurMistral.ahk
+; Double-cliquez ensuite sur ce fichier pour fusionner dans le registre.
+; Pour annuler : supprimez la clé
+; HKEY_CURRENT_USER\Software\Classes\txtfile\shell\CorrigerMistral
+
+[HKEY_CURRENT_USER\Software\Classes\txtfile\shell\CorrigerMistral]
+@="Corriger avec Mistral"
+
+[HKEY_CURRENT_USER\Software\Classes\txtfile\shell\CorrigerMistral\command]
+@="\"C:\\Program Files\\AutoHotkey\\v2\\AutoHotkey64.exe\" \"C:\\Outils\\CorrecteurMistral.ahk\" corriger \"%1\""
