@@ -193,7 +193,7 @@ TryRequest(model, instruction, text) {
     }
     if (http.Status != 200)
         return {error: "Erreur API (code " http.Status ")"}
-    content := ParseContent(http.ResponseText)
+    content := ParseContent(ReponseUtf8(http))
     if (content = "")
         return {error: "Réponse de l'API vide ou illisible."}
     return content
@@ -215,10 +215,14 @@ JsonEscape(s) {
 }
 
 ParseContent(jsonText) {
-    ; forme chaîne : "content":"..."
-    start := InStr(jsonText, '"content":"')
-    if (start > 0)
+    ; forme chaîne : "content":"..." — en ignorant "reasoning_content"
+    start := 0
+    while (start := InStr(jsonText, '"content":"', false, start + 1)) {
+        prev := (start > 1) ? SubStr(jsonText, start - 1, 1) : ""
+        if RegExMatch(prev, "[_a-zA-Z0-9]")
+            continue
         return Trim(ExtraireChaine(jsonText, start + 11))
+    }
     ; forme tableau : concaténer tous les segments textuels
     out := ""
     pos := 0
@@ -264,6 +268,19 @@ ExtraireChaine(jsonText, i) {
         }
     }
     return out
+}
+
+; Décode les octets bruts de la réponse HTTP explicitement en UTF-8,
+; sans dépendre de l'encodage annoncé par le serveur.
+ReponseUtf8(http) {
+    stream := ComObject("ADODB.Stream")
+    stream.Open()
+    stream.Type := 1
+    stream.Write(http.ResponseBody)
+    stream.Position := 0
+    stream.Type := 2
+    stream.Charset := "utf-8"
+    return stream.ReadText()
 }
 
 ; Encode une chaîne en octets UTF-8 (sans BOM) sous forme de tableau
