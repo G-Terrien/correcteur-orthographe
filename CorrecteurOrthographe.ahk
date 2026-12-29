@@ -198,7 +198,8 @@ TryRequest(model, instruction, text) {
     brut := ReponseUtf8(http)
     global DEBUG
     if (DEBUG) {
-        FileDelete("reponse-brute.txt")
+        if FileExist("reponse-brute.txt")
+            FileDelete("reponse-brute.txt")
         FileAppend(brut, "reponse-brute.txt", "UTF-8")
     }
     content := ParseContent(brut)
