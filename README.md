@@ -60,6 +60,7 @@ La clé est lue au lancement. Si le fichier est absent ou vide, un message ou la
 | Annuler le dernier remplacement | **Ctrl + Alt + Z** |
 | Statistiques du jour | **Ctrl + Alt + S** |
 | Historique | **Ctrl + Alt + H** |
+| Coller et corriger (presse-papiers) | **Ctrl + Alt + V** |
 | État de l'outil | **Double-clic sur l'icône** près de l'horloge |
 
 ### Utilisation courante
@@ -111,6 +112,7 @@ Pour appliquer directement sans aperçu, réglez `PREVIEW := false` en haut du s
 | `CorrecteurOrthographe.ahk` | Le script principal (nécessite AutoHotkey v2) |
 | `icone.ico` | Icône de l'outil dans la barre des tâches (placée à côté du script ou de l'exécutable) |
 | `AjouterMenuContextuelFichiers.reg` | (Facultatif) Ajoute « Corriger l'orthographe » au clic droit de l'Explorateur sur les fichiers `.txt` |
+| `actions.json` | Source partagée des actions (libellés, consignes, modèles) — lue en direct par la [version web](https://g-terrien.github.io/Tools/correcteur-orthographe.html) ; à maintenir en accord avec la table du script |
 | `cle-api.txt` | Votre clé API (à créer vous-même, jamais versionné) |
 | `JournalCorrections.txt` | Journal des corrections (créé automatiquement) |
 

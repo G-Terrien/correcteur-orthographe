@@ -46,6 +46,9 @@ if (A_Args.Length >= 2 && A_Args[1] = "corriger") {
 ^!z::Undo()
 ^!s::ShowStats()
 ^!h::ShowHistory()
+; Coller et corriger : corrige le contenu du presse-papiers et y remet
+; le résultat — utile là où la sélection ne marche pas (PDF, etc.)
+^!v::CorrigerPressePapiers()
 
 ; Menu de l'icône : double-clic = état de l'outil
 A_TrayMenu.Add("État de l'outil", (*) => ShowStatus())
@@ -455,6 +458,30 @@ ReadTodayCount() {
 
 ShowStats() {
     Tip("Corrections du jour : " ReadTodayCount())
+}
+
+; ------------------- PRESSE-PAPIERS -------------------
+CorrigerPressePapiers() {
+    global PREVIEW
+    if !EnsureApiKey()
+        return
+    texte := Trim(A_Clipboard)
+    if (texte = "") {
+        ErrorTip("Presse-papiers vide")
+        return
+    }
+    result := AskApi("corriger", texte)
+    if (result = "")
+        return
+    if (PREVIEW) {
+        result := PreviewBox(texte, result)
+        if (result = "")
+            return
+    }
+    A_Clipboard := result
+    Tip("Texte corrigé placé dans le presse-papiers")
+    Journaliser("corriger-presse-papiers", texte, result)
+    IncrementStats()
 }
 
 ; ------------------- MODE FICHIER -------------------
